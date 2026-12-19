@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sounds South DJ Set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a night-time DJ set, warm and rhythmic, but solemn where history asks for it.
+   IDEA: the A2 map becomes the club's LED wall; each of the 8 sound journeys is one track in the set.
+   PICTURE: the Natural Earth map glowing on stage, routes drawn on the beat, a crowd and a spinning record below.
+   COLOUR and TYPE: poster's deep green ground, Africa orange, cream ink, red forced-migration lines, green exchange lines; Anton + Noto Sans TC.
+   LAYOUT: stage (map left, track card right), crowd strip, DJ console at the bottom; stacks on phones. */
+:root{color-scheme:dark;--bg:#0d1b16;--bg2:#132a21;--land:#1f3a2f;--af:#d9823b;--ink:#f3ead3;--mute:#a9b8ab;--red:#d4553f;--grn:#7cc47f;--gold:#f0bf4c;--c:#f0bf4c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.dsp{font-family:Anton,"Noto Sans TC",Impact,sans-serif;font-weight:400;letter-spacing:.01em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{position:relative;min-height:100vh;display:grid;grid-template-rows:auto 1fr auto auto;overflow:hidden;background:radial-gradient(120% 80% at 40% 0%,#1b3a2d 0%,var(--bg) 60%)}
+#bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px max(3vw,14px) 0;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.brand b{font-size:clamp(20px,2.4vw,30px);line-height:1}
+.brand span{color:var(--mute);font-size:14px}
+.prog{flex:1 1 200px;max-width:420px;height:6px;background:#ffffff1a;border-radius:3px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--c);transition:background .6s}
+.clock{font-variant-numeric:tabular-nums;color:var(--mute);font-size:14px;white-space:nowrap}
+</style>
+<div class="app" id="app">
+<canvas id="bg"></canvas>
+<header class="top">
+  <div class="brand"><b class="dsp">SOUNDS SOUTH · VOL. 01</b><span>From Land to Land｜南南之隅 Sousou Corner</span></div>
+  <div class="prog" aria-hidden="true"><i id="prog"></i></div>
+  <div class="clock" id="clock">0:00 / 0:00</div>
+</header>
+
+<style>
+.stage{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);padding:10px max(3vw,14px) 0;align-items:center}
+.map{position:relative;aspect-ratio:1000/620;width:100%}
+.map svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.land{fill:var(--land);stroke:#2e5444;stroke-width:.6}
+.afr{fill:var(--af);stroke:#f3a564;stroke-width:.5;transition:opacity .8s,filter .8s}
+.rlbl{fill:#f3ead3aa;font-size:13px;font-weight:700;letter-spacing:.04em}
+.rlbl tspan{font-size:9px;font-weight:500}
+.ocean{fill:#7cc47f66;font-size:16px;letter-spacing:.35em;font-weight:700}
+.rt{fill:none;stroke-width:2.6;stroke-linecap:round;transition:stroke-dashoffset 2.4s cubic-bezier(.5,0,.2,1),opacity .6s}
+.rt.red{stroke:var(--red)}.rt.grn{stroke:var(--grn);stroke-dasharray:1 0}
+.rt.cur{stroke:var(--c)}
+.pin{cursor:pointer;transition:opacity .5s}
+.pin circle.dot{fill:#0d1b16;stroke:var(--ink);stroke-width:2}
+.pin text{fill:var(--ink);font-size:12px;font-weight:900;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin.on circle.dot{fill:var(--c);stroke:#fff}
+.pin.on text{fill:#10231b}
+.map.dim .pin:not(.on){opacity:.35}
+.ring{fill:none;stroke:var(--c);stroke-width:2;pointer-events:none}
+.legend{position:absolute;left:1%;bottom:2%;font-size:12px;color:var(--mute);display:grid;gap:2px;background:#0d1b16cc;padding:6px 10px;border-radius:6px;max-width:58%}
+.legend i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+</style>
+<main class="stage">
+  <div class="map" id="map">
+    <svg id="svg" viewBox="0 0 1000 620" role="img" aria-label="非洲與離散社群的聲音地圖，標出八段聲音旅程的位置">
+      <defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+      <g id="lands"></g>
+      <g id="labels">
+        <text class="rlbl" x="150" y="105">北美洲<tspan x="150" dy="13">NORTH AMERICA</tspan></text>
+        <text class="rlbl" x="355" y="540">南美洲<tspan x="355" dy="13">SOUTH AMERICA</tspan></text>
+        <text class="rlbl" x="835" y="300">非洲<tspan x="835" dy="13">AFRICA</tspan></text>
+        <text class="rlbl" x="760" y="60">歐洲<tspan x="760" dy="13">EUROPE</tspan></text>
+        <text class="ocean" x="520" y="400" text-anchor="middle">大西洋</text>
+        <text class="ocean" x="520" y="418" text-anchor="middle" style="font-size:9px;letter-spacing:.25em">ATLANTIC OCEAN</text>
+      </g>
+      <g id="routes"></g>
+      <g id="rings"></g>
+      <g id="pins"></g>
+    </svg>
+    <div class="legend"><span><i style="background:var(--red)"></i>強迫遷徙｜16–19 世紀，代表性方向</span><span><i style="background:var(--grn)"></i>音樂交流｜20 世紀至今，示意連結</span><span style="font-size:11px">線條不代表具體航次、人口數量或完整交流網絡。</span></div>
+  </div>
+
+<style>
+.card{position:relative;min-height:330px}
+.card .k{display:flex;align-items:center;gap:10px;color:var(--c);font-size:14px;font-weight:700;transition:color .6s}
+.card .k .num{font-size:clamp(44px,6vw,80px);line-height:.9}
+.card h1{margin:.15em 0 .2em;font-size:clamp(30px,3.6vw,52px);line-height:1.05;text-wrap:balance}
+.card .meta{color:var(--gold);font-weight:700;font-size:15px}
+.card p{margin:.6em 0 .8em;font-size:16px;max-width:36em;color:#e8dfc8}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{border:1px solid var(--c);color:var(--ink);padding:3px 10px;border-radius:999px;font-size:13px;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .35s,transform .35s,background .2s}
+.chips span.on{opacity:1;transform:none}
+.chips span.hit{background:color-mix(in srgb,var(--c) 45%,transparent)}
+.note{margin-top:10px;font-size:13px;color:var(--mute)}
+.card .in>*{animation:rise .7s both}
+.card .in>*:nth-child(2){animation-delay:.12s}.card .in>*:nth-child(3){animation-delay:.24s}.card .in>*:nth-child(4){animation-delay:.36s}.card .in>*:nth-child(5){animation-delay:.48s}.card .in>*:nth-child(6){animation-delay:.6s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.tl{display:grid;gap:8px;margin-top:6px}
+.tl div{border-left:3px solid var(--c);padding:2px 0 2px 10px;opacity:.18;transition:opacity .5s,transform .5s;transform:translateX(10px)}
+.tl div.on{opacity:1;transform:none}
+.tl b{display:block;color:var(--gold);font-size:14px}.tl em{font-style:normal;font-weight:700}.tl small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.src{font-size:13px;color:var(--mute);line-height:1.5}
+.big{font-size:clamp(46px,6vw,86px);line-height:.95;margin:0}
+</style>
+  <section class="card" aria-live="polite"><div id="card" class="in"></div></section>
+</main>
+
+<style>
+.crowd{position:relative;z-index:2;height:clamp(70px,13vh,130px);margin-top:-30px;pointer-events:none}
+.crowd canvas{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<div class="crowd"><canvas id="fg"></canvas></div>
+
+<style>
+.deck{position:relative;z-index:4;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:clamp(10px,2vw,24px);align-items:center;padding:12px max(3vw,14px) 16px;background:linear-gradient(#0a1511ee,#070f0c);border-top:1px solid #ffffff14}
+.tt{position:relative;width:96px;height:96px;flex:none}
+.rec{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);box-shadow:0 0 0 3px #2a2a2a,0 6px 20px #0008}
+.rec::after{content:"";position:absolute;inset:34%;border-radius:50%;background:var(--c);transition:background .6s}
+.rec::before{content:"";position:absolute;left:49%;top:6%;width:2%;height:28%;background:#ffffff55;border-radius:2px;z-index:1}
+.arm{position:absolute;right:-8px;top:-4px;width:10px;height:70px;background:#c9c2b0;border-radius:5px;transform-origin:50% 6px;transform:rotate(28deg);transition:transform .8s}
+.app.playing .arm{transform:rotate(38deg)}
+.mid{display:grid;gap:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.trk{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;padding-bottom:2px}
+.trk button{flex:none;min-height:44px;padding:4px 12px;border-radius:8px;border:1px solid #ffffff22;background:#ffffff0d;cursor:pointer;font-size:13px;line-height:1.2;text-align:left}
+.trk button b{display:block;font-size:11px;color:var(--mute);font-weight:500}
+.trk button.on{background:var(--c);color:#10231b;border-color:transparent}
+.trk button.on b{color:#10231bb0}
+.btn{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:#10231b;font-weight:900;cursor:pointer}
+.btn.ghost{background:#ffffff14;color:var(--ink);border:1px solid #ffffff22}
+.pads{display:grid;grid-template-columns:repeat(5,minmax(56px,1fr));gap:6px}
+.pad{min-height:52px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff10;cursor:pointer;font-size:12px;font-weight:700;line-height:1.2;transition:transform .08s,background .2s}
+.pad kbd{display:block;font:11px/1 inherit;color:var(--mute)}
+.pad.hit{transform:scale(.94);background:var(--c);color:#10231b}
+.knob{display:grid;gap:2px;font-size:12px;color:var(--mute)}
+.knob input{width:120px;accent-color:var(--c)}
+.hype{width:120px;height:8px;border-radius:4px;background:#ffffff1a;overflow:hidden}
+.hype i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--red));transition:width .15s}
+.bpm{font-variant-numeric:tabular-nums}
+.bpm b{font-size:28px;line-height:1;display:block}
+.bpm span{font-size:12px;color:var(--mute)}
+@media(max-width:900px){.stage{grid-template-columns:1fr}.card{min-height:0}.deck{grid-template-columns:auto minmax(0,1fr)}.right{grid-column:1/-1}.legend{position:static;max-width:none;margin-top:6px;background:none;padding:0}.map{aspect-ratio:auto}.map svg{position:relative;height:auto}}
+@media(max-width:600px){.crowd{margin-top:0;height:72px}.tt{width:64px;height:64px}.arm{height:46px}.pads{grid-template-columns:repeat(5,minmax(0,1fr))}.brand span{display:none}}
+</style>
+<footer class="deck">
+  <div class="tt" aria-hidden="true"><div class="rec" id="rec"></div><div class="arm"></div></div>
+  <div class="mid">
+    <div class="row">
+      <button class="btn" id="play" aria-label="播放">▶ 開始 DJ Set</button>
+      <button class="btn ghost" id="prev" aria-label="上一首">⏮</button>
+      <button class="btn ghost" id="next" aria-label="下一首">⏭</button>
+      <button class="btn ghost" id="mute" aria-pressed="false">聲音 開</button>
+      <div class="bpm"><b id="bpm">—</b><span>BPM</span></div>
+    </div>
+    <div class="trk" id="trk" role="tablist" aria-label="曲目"></div>
+  </div>
+  <div class="right row">
+    <div class="pads" id="pads"></div>
+    <div class="knob"><label for="flt">濾波 Filter</label><input id="flt" type="range" min="0" max="100" value="100"><span>現場熱度</span><div class="hype"><i id="hype"></i></div></div>
+  </div>
+</footer>
+</div>
+
+<script>
+{
+/* ---------- content (from the Sounds South VOL.01 map) ---------- */
+const PT={c1:[672,350],c2:[722,346],c3:[698,318],c4:[772,454],c5:[822,546],c6:[278,275],c7:[348,302],c8:[480,465],
+ ghana:[678,340],nig:[715,337],uk:[658,68],ang:[772,454],gau:[822,546],jam:[278,275],usa:[241,165],bahia:[480,465],carib:[316,276],wca:[742,423],bight:[699,356],trin:[360,321]};
+const CH=[
+ {id:'intro',tab:'開場',sub:'Intro',dur:8,bpm:100,col:'#f0bf4c',kind:'title'},
+ {id:'pro',tab:'序章',sub:'16–19 世紀',dur:15,bpm:70,col:'#d4553f',kind:'pro',
+  k:'序章 · PROLOGUE',h:'強迫遷徙與文化傳承',meta:'16–19 世紀',p:'非洲人民遭奴役、被迫跨越大西洋；在美洲，他們保存、也重新塑造了自己的文化。聲音的旅程從這裡開始。',
+  note:'紅線為代表性方向，不代表具體航次、人口數量。',routes:[['wca','bahia',-.25],['bight','carib',-.22],['bight','usa',-.2],['wca','carib',.18],['bight','bahia',.15]]},
+ {n:'01',tab:'Highlife',sub:'迦納',dur:13,bpm:120,col:'#f0bf4c',pin:'c1',h:'Highlife',meta:'迦納、西非沿海｜19 世紀末起源，20 世紀發展',
+  p:'地方音樂、吉他與銅管樂隊在這裡交會，從迦納一路傳到奈及利亞等地，成為西非流行音樂的重要基礎。',chips:['地方音樂','吉他','銅管樂隊','→ 奈及利亞'],routes:[['ghana','nig',-.6]]},
+ {n:'02',tab:'Afrobeat',sub:'奈及利亞',dur:14,bpm:110,col:'#e8743b',pin:'c2',h:'Afrobeat',meta:'奈及利亞｜1960 年代末起',
+  p:'由 Fela Kuti、Tony Allen 等人共同形塑，融合 Highlife、爵士、放克與西非節奏，以長篇律動和政治批判著稱。',chips:['Highlife','爵士','放克','西非節奏','長篇律動','政治批判']},
+ {n:'03',tab:'Afrobeats',sub:'離散社群',dur:13,bpm:104,col:'#ef9a5a',pin:'c3',h:'Afrobeats / Afrofusion',meta:'奈及利亞、迦納及離散社群｜2000 年代起',
+  p:'Afrobeats 是當代西非流行音樂的廣義稱呼；Afrofusion 強調跨曲風融合——兩者並非同義。',chips:['Afrobeats＝廣義流行','Afrofusion＝跨曲風融合','≠ 同義詞'],routes:[['nig','uk',.25],['ghana','uk',.3]]},
+ {n:'04',tab:'Afro House',sub:'南非、安哥拉',dur:13,bpm:122,col:'#5fc4b0',pin:'c4',h:'Afro House',meta:'南非、安哥拉等｜1990 年代以降',
+  p:'House 與非洲地方節奏、打擊樂、人聲交會；不同地區各自發展，走向全球電子舞池。',chips:['House','地方節奏','打擊樂','人聲','→ 全球舞池'],routes:[['ang','gau',-.3]]},
+ {n:'05',tab:'Amapiano',sub:'南非豪登省',dur:14,bpm:112,col:'#b48be8',pin:'c5',h:'Amapiano',meta:'南非豪登省｜2010 年代起',
+  p:'在約翰尼斯堡、索韋托與普利托利亞等城鎮場景發展，融合 Deep House、Kwaito、爵士與 Log Drum。',chips:['Deep House','Kwaito','爵士','Log Drum']},
+ {n:'06',tab:'Reggae',sub:'牙買加',dur:14,bpm:76,col:'#7cc47f',pin:'c6',h:'Roots Reggae / Reggae / Dancehall',meta:'牙買加｜1960 年代末起',
+  p:'Reggae 在 1960 年代末形成，Roots 與 Dub 盛於 1970 年代，Dancehall 於 1970 年代末興起。',chips:['1960s 末 · Reggae','1970s · Roots & Dub','1970s 末 · Dancehall']},
+ {n:'07',tab:'Afro‑Caribbean',sub:'加勒比海',dur:13,bpm:140,col:'#4fb3e8',pin:'c7',h:'Afro‑Caribbean Sounds',meta:'加勒比海群島｜跨世紀發展',
+  p:'廣義的文化分類：千里達及托巴哥的 Calypso、Soca，瓜德羅普與馬丁尼克的 Zouk 等。',chips:['Calypso','Soca','Zouk','千里達及托巴哥','瓜德羅普','馬丁尼克']},
+ {n:'08',tab:'Afro‑Brazilian',sub:'巴西',dur:14,bpm:100,col:'#f2d24b',pin:'c8',h:'Afro‑Brazilian Sounds',meta:'巴西｜跨世紀發展',
+  p:'巴伊亞的 Samba de Roda、薩爾瓦多的 Samba‑Reggae、里約的都市 Samba、伯南布哥的 Maracatu Nação。',chips:['Samba de Roda','Samba‑Reggae','都市 Samba','Maracatu Nação']},
+ {id:'ex',tab:'交流',sub:'20 世紀至今',dur:15,bpm:118,col:'#7cc47f',kind:'ex',k:'MIX · 音樂交流',h:'聲音沒有單行道',meta:'20 世紀至今｜示意連結',
+  p:'',chips:['美國 R&B ↔ 牙買加音樂','牙買加 Dancehall ↔ 西非流行樂','美國 House → 南非舞曲','西非 ↔ 英國離散社群'],
+  routes:[['usa','jam',-.3],['jam','nig',-.18],['usa','gau',-.22],['ghana','uk',-.3]]},
+ {id:'tl',tab:'時間軸',sub:'Timeline',dur:17,bpm:112,col:'#f0bf4c',kind:'tl'},
+ {id:'out',tab:'謝幕',sub:'Outro',dur:12,bpm:90,col:'#f0bf4c',kind:'out'}
+];
+const TL=[['16–19 世紀','強迫遷徙與文化傳承','非洲人民遭奴役、被迫跨洋；在美洲保存與重塑文化。'],['19 世紀末–1950 年代','跨文化聲響形成','Highlife、都市 Samba、Calypso 等逐步發展。'],['1960–1980 年代','獨立與身分認同','Afrobeat、Reggae、Dub、Dancehall 等興起。'],['1990–2000 年代','電子舞曲與跨國文化','Kwaito、Afro House、當代西非流行音樂發展。'],['2010 年代至今','全球舞池的新聲音','Afrobeats、Amapiano 藉離散社群與數位平台擴散。']];
+let T0=[],acc=0;for(const c of CH){T0.push(acc);acc+=c.dur}const TOTAL=acc;
+
+/* ---------- map ---------- */
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const el=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p&&p.appendChild(e);return e};
+fetch('map.json').then(r=>r.json()).then(m=>{const g=$('#lands');el('path',{d:m.other,class:'land'},g);el('path',{d:m.africa,class:'afr',id:'afr'},g)}).catch(()=>{});
+const pins={};
+CH.forEach((c,i)=>{if(!c.pin)return;const [x,y]=PT[c.pin];const g=el('g',{class:'pin',tabindex:0,role:'button','aria-label':c.n+' '+c.h},$('#pins'));
+ el('circle',{cx:x,cy:y,r:13,class:'dot'},g);const t=el('text',{x,y},g);t.textContent=c.n;
+ g.addEventListener('click',()=>jump(i));g.addEventListener('keydown',e=>{if(e.key==='Enter')jump(i)});pins[i]=g});
+function arc(a,b,k){const [x1,y1]=PT[a],[x2,y2]=PT[b];const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1;return `M${x1},${y1} Q${mx-dy*k},${my+dx*k} ${x2},${y2}`}
+function drawRoutes(c,cls){const g=$('#routes');for(const r of c.routes||[]){const p=el('path',{d:arc(...r),class:'rt '+cls},g);const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L}
+ const ps=[...g.querySelectorAll('path:not(.done)')];ps.forEach((p,j)=>setTimeout(()=>{p.style.strokeDashoffset=0;p.classList.add('done')},300+j*(cls==='grn'?2600:700)))}
+function ring(x,y,big){const r=el('circle',{cx:x,cy:y,r:12,class:'ring'},$('#rings'));const t0=performance.now(),R=big?90:55;
+ (function f(t){const k=Math.min(1,(t-t0)/700);r.setAttribute('r',12+k*R);r.style.opacity=1-k;k<1?requestAnimationFrame(f):r.remove()})(t0)}
+
+/* ---------- card ---------- */
+const card=$('#card');let chipEls=[],chipN=0,tlEls=[];
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function renderCard(i){const c=CH[i];let h='';
+ if(c.kind==='title')h=`<div class="k">SOUNDS SOUTH / VOL. 01</div><h1 class="big dsp">FROM LAND<br>TO LAND</h1><div class="meta">非洲與離散社群的流動聲音地圖</div><p>從被迫離開土地的歷史，到跨越海洋的當代舞池——聲音在不同地方被保存、重塑與再創造。今晚，八段聲音旅程，一個 DJ set。</p><div class="note">點下方曲目或地圖上的編號可以跳段；鍵盤 A S D F G 打擊，空白鍵暫停。</div>`;
+ else if(c.kind==='tl')h=`<div class="k">KEY TIMELINE · 歷史時間軸</div><div class="tl">${TL.map(t=>`<div><b>${esc(t[0])}</b><em>${esc(t[1])}</em><small>${esc(t[2])}</small></div>`).join('')}</div>`;
+ else if(c.kind==='out')h=`<div class="k">THANK YOU · 謝幕</div><h1 class="big dsp">FROM LAND<br>TO LAND</h1><div class="meta">南南之隅 / SOUSOU CORNER</div><p class="src">資料來源：Natural Earth 1:110m；SlaveVoyages Estimates / Introductory Maps 7–9；UNESCO ICH 00101 / 01398 / 02445；UNESCO Caribbean Cultural Resources (2023)；Duke UP, Tony Allen (2013)；Indiana University, Music Spaces in West Africa (2025)；Mixmag (2020)；Resident Advisor (2025)。<br>地圖以現代國界作定位參考，不代表歷史疆界；音樂標記為主要發展中心，非唯一發源地。節奏為瀏覽器即時合成的示意律動，非原曲。</p><button class="btn" id="again">↻ 再放一次</button>`;
+ else h=`<div class="k"><span class="num dsp">${c.n||''}</span><span>${esc(c.k||'SOUND JOURNEY')}</span></div><h1 class="dsp">${esc(c.h)}</h1><div class="meta">${esc(c.meta)}</div>${c.p?`<p>${esc(c.p)}</p>`:''}${c.chips?`<div class="chips">${c.chips.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${c.note?`<div class="note">${esc(c.note)}</div>`:''}`;
+ card.classList.remove('in');void card.offsetWidth;card.innerHTML=h;card.classList.add('in');
+ chipEls=[...card.querySelectorAll('.chips span')];chipN=0;tlEls=[...card.querySelectorAll('.tl div')];
+ const a=card.querySelector('#again');a&&a.addEventListener('click',()=>jump(0))}
+
+/* ---------- tracks + pads UI ---------- */
+$('#trk').innerHTML=CH.map((c,i)=>`<button role="tab" data-i="${i}"><b>${c.n||'·'} ${esc(c.sub)}</b>${esc(c.tab)}</button>`).join('');
+$('#trk').addEventListener('click',e=>{const b=e.target.closest('button');b&&jump(+b.dataset.i)});
+const PADS=[['a','Kick','大鼓'],['s','Clap','拍手'],['d','Bell','鈴'],['f','Log','Log Drum'],['g','Horn','歡呼號角']];
+$('#pads').innerHTML=PADS.map(p=>`<button class="pad" data-k="${p[0]}">${p[2]}<kbd>${p[0].toUpperCase()}</kbd></button>`).join('');
+$('#pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');b&&pad(b.dataset.k)});
+
+/* ---------- audio engine ---------- */
+let ctx,bus,flt,master,verb,an,noise,fbuf;const AC=window.AudioContext||window.webkitAudioContext;
+function initAudio(){ctx=new AC();bus=ctx.createGain();flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=18000;flt.Q.value=1.2;
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;master=ctx.createGain();master.gain.value=.85;an=ctx.createAnalyser();an.fftSize=256;fbuf=new Uint8Array(an.frequencyBinCount);
+ bus.connect(flt);flt.connect(comp);comp.connect(master);master.connect(an);an.connect(ctx.destination);
+ noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ verb=ctx.createConvolver();const L=ctx.sampleRate*1.8,ir=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}verb.buffer=ir;const vg=ctx.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(bus)}
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function G(t,a,pk,d,dest,send){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(dest||bus);if(send){const s=ctx.createGain();s.gain.value=send;g.connect(s);s.connect(verb)}return g}
+function O(type,f,t,dur,g){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(g);o.start(t);o.stop(t+dur+.05);return o}
+function N(t,dur,g,ft,ff,q){const s=ctx.createBufferSource();s.buffer=noise;const f=ctx.createBiquadFilter();f.type=ft;f.frequency.value=ff;f.Q.value=q||1;s.connect(f);f.connect(g);s.start(t,Math.random()*.5);s.stop(t+dur+.05)}
+const I={
+ kick(t,v=1){const g=G(t,.002,v,.38);const o=O('sine',150,t,.4,g);o.frequency.exponentialRampToValueAtTime(42,t+.12);ev(t,'kick',v)},
+ clap(t,v=.5){for(const o of[0,.012,.024])N(t+o,.02,G(t+o,.001,v,.05),'bandpass',1400,1.5);N(t+.03,.2,G(t+.03,.002,v*.7,.18,null,.25),'bandpass',1500,1)},
+ snare(t,v=.4){N(t,.15,G(t,.001,v,.13,null,.15),'bandpass',1900,.9);O('triangle',190,t,.1,G(t,.001,v*.6,.08))},
+ hat(t,v=.15,open){N(t,open?.3:.05,G(t,.001,v,open?.25:.04),'highpass',7500)},
+ shk(t,v=.12){N(t,.07,G(t,.012,v,.05),'bandpass',6200,1.2)},
+ rim(t,v=.3){O('square',880,t,.04,G(t,.001,v*.5,.03));N(t,.03,G(t,.001,v*.4,.02),'highpass',3000)},
+ bell(t,f=880,v=.18){const g=G(t,.001,v,.28,null,.2);const h=ctx.createBiquadFilter();h.type='highpass';h.frequency.value=600;h.connect(g);O('triangle',f,t,.3,h);O('sine',f*2.76,t,.15,G(t,.001,v*.3,.12));ev(t,'bell',v)},
+ conga(t,f=220,v=.4){const g=G(t,.002,v,.22,null,.1);const o=O('sine',f*1.6,t,.25,g);o.frequency.exponentialRampToValueAtTime(f,t+.04)},
+ surdo(t,f=62,v=.9){const g=G(t,.004,v,.6);const o=O('sine',f*1.8,t,.65,g);o.frequency.exponentialRampToValueAtTime(f,t+.08);ev(t,'kick',v*.9)},
+ log(t,f=55,v=.7,d=.45){const g=G(t,.004,v,d);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(1400,t);lp.frequency.exponentialRampToValueAtTime(200,t+d);lp.connect(g);
+  const o=O('sine',f*1.5,t,d,lp);o.frequency.exponentialRampToValueAtTime(f,t+.05);const o2=O('triangle',f*3,t,d*.5,lp);o2.frequency.exponentialRampToValueAtTime(f*2,t+.05);ev(t,'log',v)},
+ bass(t,f,d=.2,v=.35){const g=G(t,.005,v,d);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=380;lp.connect(g);O('sawtooth',f,t,d,lp);O('sine',f,t,d,g)},
+ pluck(t,f,v=.12,d=.28){const g=G(t,.002,v,d,null,.25);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,t);lp.frequency.exponentialRampToValueAtTime(500,t+d);lp.connect(g);O('triangle',f,t,d,lp);O('square',f*1.003,t,d,G(t,.002,v*.25,d*.6,lp))},
+ chord(t,fs,d=.3,v=.06,type='sawtooth',cut=1600){const g=G(t,.01,v,d,null,.3);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.connect(g);for(const f of fs){O(type,f,t,d,lp);O(type,f*1.006,t,d,lp)}},
+ pan(t,f,v=.14){const g=G(t,.002,v,.6,null,.3);O('sine',f,t,.6,g);O('sine',f*2,t,.4,G(t,.002,v*.4,.35,null,.2));O('sine',f*3.9,t,.2,G(t,.002,v*.15,.15))},
+ pad(t,fs,d,v=.05){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d*.4);g.gain.exponentialRampToValueAtTime(.0001,t+d);const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.connect(g);g.connect(bus);const s=ctx.createGain();s.gain.value=.5;g.connect(s);s.connect(verb);for(const f of fs){O('sawtooth',f,t,d,lp);O('sawtooth',f*1.008,t,d,lp)}},
+ horn(t,v=.16){for(let k=0;k<3;k++){const tt=t+k*.16,d=k<2?.12:.55;const g=G(tt,.01,v,d,null,.3);for(const m of[1,1.007,1.5]){const o=O('sawtooth',466*m,tt,d,g);o.frequency.linearRampToValueAtTime(466*m*1.06,tt+d)}}ev(t,'horn',1)},
+ crackle(t,dur){for(let i=0;i<14;i++){const tt=t+Math.random()*dur;N(tt,.004,G(tt,.0005,.06*Math.random()+.02,.003),'highpass',2000)}}
+};
+const P=(s,i)=>s[i%s.length]==='x';
+/* patterns: step i (0-15), bar b, time t, step length q */
+const PAT={
+ intro(i,b,t,q){if(i%4===0)I.crackle(t,q*4);if(b>=2&&i===0)I.kick(t,.5);if(b>=3&&i%2===0)I.shk(t,.03+i*.004)},
+ pro(i,b,t,q){if(i===0){I.kick(t,.55);I.pad(t,[mf(45),mf(52),mf(57)],q*16+.2,.035)}if(i===3)I.kick(t,.35);if(i===8)I.kick(t,.4);if(b>=1&&i===12&&b%2)I.bell(t,mf(76),.06);if(i===14&&b>=2)I.conga(t,180,.18)},
+ '01'(i,b,t,q){const ch=[[60,64,67],[65,69,72],[67,71,74],[60,64,67]][b%4];if(P('x.......x.......',i))I.kick(t,.8);if(P('x.x.xx.x.x.x',i))I.bell(t,i%4?1046:880,.12);I.shk(t,i%2?.06:.1);
+  if(P('x.xx.x.xx.x.x.x.',i))I.pluck(t,mf(ch[(i>>1)%3]+12+((i%5===0)?7:0)),.11);if(P('x.....x.x...x...',i))I.bass(t,mf(ch[0]-24),.18);if(P('...x..x....x.xx.',i))I.conga(t,i%3?260:200,.3);if(b%2&&i===12)I.chord(t,ch.map(n=>mf(n+12)),.25,.05,'square',2400)},
+ '02'(i,b,t,q){const r=[50,50,53,55,57,55,53,48];if(P('x.....x...x.....',i))I.kick(t,.9);I.hat(t,P('x.xx.xxx.xx.x.xx',i)?.14:.06,i===14);if(P('....x..x....x..x',i))I.snare(t,i%8===4?.4:.15);if(P('x..x..x.x.x..x..',i))I.bass(t,mf(r[[0,3,6,8,10,13].indexOf(i)%8]-12),.17,.38);
+  I.pluck(t,mf(i%2?74:69),.05,.07);if(P('..x...x...x...x.',i))I.rim(t,.25);if(b%2===1&&P('x..x..x.........',i))I.chord(t,[mf(62),mf(65),mf(69),mf(72)],.16,.075,'sawtooth',2600);if(b%4===3&&i===14)I.chord(t,[mf(64),mf(67),mf(71)],.35,.07,'sawtooth',2600)},
+ '03'(i,b,t,q){const ch=b%2?[60,63,67,70]:[63,67,70,74];if(P('x..x..x...x.....',i))I.kick(t,.85);if(P('....x.......x...',i))I.clap(t,.45);if(P('..x....x..x.....',i))I.rim(t,.3);I.shk(t,i%2?.07:.12);
+  if(i===0)I.pad(t,ch.map(mf),q*16,.035);if(P('x..x..x...x..x..',i))I.bass(t,mf(ch[0]-24),.15,.35);const mel=[75,72,70,67,70,72,75,77];if(P('x.x..x.x..x.x...',i)&&b>=1)I.pluck(t,mf(mel[(i+b)%8]),.09,.2)},
+ '04'(i,b,t,q){if(i%4===0)I.kick(t,.95);if(i%4===2)I.hat(t,.13,true);if(P('..x.x..x..x.xx..',i))I.conga(t,i%2?300:220,.32);I.shk(t,.05);if(P('x......x...x....',i))I.conga(t,130,.3);if(i===0&&b%2===0)I.pad(t,[mf(57),mf(60),mf(64),mf(67)],q*32,.035);
+  if(P('..x...x...x..x..',i))I.bass(t,mf(i===13?36:33),.14,.4);if(b>=2&&P('x.....x...x.....',i))I.bell(t,i?784:988,.08)},
+ '05'(i,b,t,q){const sw=(i%2)?q*.18:0;t+=sw;if(P('x.......x.......',i))I.kick(t,.55);I.shk(t,i%2?.06:.11);if(P('....x.......x...',i))I.rim(t,.35);
+  const L=[[0,45,.5],[3,45,.3],[6,52,.4],[10,48,.6],[11,50,.3],[14,45,.35]];for(const l of L)if(l[0]===i)I.log(t,mf(l[1]-12+(b%4===3&&i>9?5:0)),.75,l[2]);
+  const ch=b%2?[58,61,65,68]:[53,56,60,63];if(P('x......x..x.....',i))I.chord(t,ch.map(n=>mf(n+12)),.22,.05,'triangle',3000)},
+ '06'(i,b,t,q){if(i===8){I.kick(t,.9);I.rim(t,.45)}if(i%2===0)I.hat(t,.07);if(i===4||i===12)I.chord(t,[mf(67),mf(71),mf(74)],.1,.08,'square',2200);if(P('..x.....x..x..x.',i))I.bass(t,mf([43,43,47,50][[2,8,11,14].indexOf(i)]-12),.28,.4);
+  if(b>=2&&(i===6||i===14))I.chord(t,[mf(79),mf(83)],.08,.04,'square',3000);if(b%4===3&&i===15)I.snare(t,.25)},
+ '07'(i,b,t,q){if(i%4===0)I.kick(t,.85);if(i%4===2)I.snare(t,.3);I.hat(t,i%2?.05:.09);const sc=[72,74,76,79,81,84];const m=[0,2,3,1,4,3,2,0,5,4,3,2,1,3,2,0];if(P('x.xx.x.x.xx.x.x.',i))I.pan(t,mf(sc[m[(i+b*3)%16]%6]),.13);
+  if(P('..x...x...x...x.',i))I.bass(t,mf(b%2?41:36),.12,.36);if(i===0&&b%2===0)I.bell(t,1046,.06)},
+ '08'(i,b,t,q){if(i===4||i===12)I.surdo(t,i===12?55:68,.9);if(i===0||i===8)I.surdo(t,90,.35);if(P('x..x..x...x..x..',i))I.snare(t,.38);else I.snare(t,.06);if(P('x.x..x.x..x.x...',i))I.bell(t,P('x....x.x....x...',i)?660:880,.1);I.shk(t,.06);if(b>=2&&P('..x..x....x..x..',i))I.conga(t,240,.25)},
+ ex(i,b,t,q){if(i%4===0)I.kick(t,.9);if(P('...x..x....x..x.',i))I.clap(t,.3);if(i%4===2)I.hat(t,.1,true);I.shk(t,.06);const L=[[0,45],[3,45],[10,48],[14,50]];for(const l of L)if(l[0]===i&&b>=2)I.log(t,mf(l[1]-12),.6,.35);
+  if(P('x.....x...x.....',i)&&b%2)I.chord(t,[mf(62),mf(65),mf(69)],.15,.06,'sawtooth',2400);if(P('x.xx.x.x',i)&&b>=4)I.pan(t,mf([72,76,79,76][(i>>1)%4]),.08)},
+ tl(i,b,t,q){if(P('x..x..x...x.....',i))I.kick(t,.7);if(P('....x.......x...',i))I.clap(t,.3);I.shk(t,i%2?.05:.09);if(i===0)I.pad(t,(b%2?[60,63,67,70]:[56,60,63,67]).map(mf),q*16,.03);if(P('x..x..x...x..x..',i))I.bass(t,mf((b%2?48:44)-12),.15,.32)},
+ out(i,b,t,q){if(b<4&&i===0){I.kick(t,.5-b*.1);I.pad(t,[mf(56),mf(60),mf(63),mf(67)],q*16,.035-b*.006)}if(b<3&&i%2===0)I.shk(t,.05-b*.015);if(i%8===0)I.crackle(t,q*8)}
+};
+
+/* ---------- transport ---------- */
+let cur=0,cStart=0,nextT=0,step=0,playing=false,started=false,muted=false,timer=null,evq=[],shown=-1;
+function ev(t,type,v){evq.push({t,type,v,c:cur})}
+function key(i){return CH[i].n||CH[i].id}
+function sched(){const now=ctx.currentTime;while(nextT<now+.12){const c=CH[cur],q=60/c.bpm/4;
+  if(nextT-cStart>=c.dur-1e-4){if(cur>=CH.length-1){pause();return}cur++;cStart=nextT;step=0;evq.push({t:nextT,type:'chap',c:cur});continue}
+  try{PAT[key(cur)](step%16,Math.floor(step/16),nextT,q)}catch(e){}
+  if(step%4===0)evq.push({t:nextT,type:'beat',c:cur,i:step%16});nextT+=q;step++}}
+function jump(i){if(!started){start(i);return}cur=i;cStart=ctx.currentTime+.06;nextT=cStart;step=0;evq=evq.filter(e=>e.t<ctx.currentTime);evq.push({t:cStart,type:'chap',c:i});if(!playing)resume()}
+function start(i=0){if(!ctx)initAudio();started=true;cur=i;cStart=ctx.currentTime+.1;nextT=cStart;step=0;evq.push({t:cStart,type:'chap',c:i});resume()}
+function resume(){ctx.resume();playing=true;$('#app').classList.add('playing');$('#play').textContent='❚❚ 暫停';$('#play').setAttribute('aria-label','暫停');clearInterval(timer);timer=setInterval(sched,25)}
+function pause(){playing=false;clearInterval(timer);ctx&&ctx.suspend();$('#app').classList.remove('playing');$('#play').textContent='▶ 繼續';$('#play').setAttribute('aria-label','播放')}
+$('#play').addEventListener('click',()=>{if(!started)start(0);else if(playing)pause();else{if(cur===CH.length-1&&ctx.currentTime-cStart>=CH[cur].dur-.2)jump(0);else resume()}});
+$('#prev').addEventListener('click',()=>jump(Math.max(0,(started?cur:1)-1)));
+$('#next').addEventListener('click',()=>jump(Math.min(CH.length-1,started?cur+1:1)));
+$('#mute').addEventListener('click',e=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.85,ctx.currentTime,.05);e.target.textContent=muted?'聲音 關':'聲音 開';e.target.setAttribute('aria-pressed',muted)});
+$('#flt').addEventListener('input',e=>{if(flt)flt.frequency.setTargetAtTime(120*Math.pow(150,e.target.value/100),ctx.currentTime,.03)});
+let hype=0;
+function pad(k){if(!started)start(0);const t=ctx.currentTime+.005;({a:()=>I.kick(t,1),s:()=>I.clap(t,.6),d:()=>I.bell(t,988,.2),f:()=>I.log(t,mf(33),.85,.5),g:()=>I.horn(t)})[k]();
+ hype=Math.min(1,hype+(k==='g'?.2:.07));const b=document.querySelector(`.pad[data-k="${k}"]`);b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110);if(k==='g')burst(60)}
+addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();if('asdfg'.includes(k)&&k.length===1&&!e.repeat)pad(k);else if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#next').click();else if(e.key==='ArrowLeft')$('#prev').click()});
+
+/* ---------- visual state on chapter change ---------- */
+function showChap(i){shown=i;const c=CH[i];document.documentElement.style.setProperty('--c',c.col);renderCard(i);$('#bpm').textContent=c.bpm;
+ [...$('#trk').children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});$('#trk').children[i].scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});
+ $('#routes').innerHTML='';for(const k in pins)pins[k].classList.toggle('on',+k===i);$('#map').classList.toggle('dim',!!c.pin);
+ const afr=$('#afr');if(afr){afr.style.opacity=c.kind==='pro'?.55:1}
+ if(c.kind==='pro')drawRoutes(c,'red');else if(c.kind==='ex')drawRoutes(c,'grn');else if(c.routes)drawRoutes(c,'grn cur');
+ if(c.kind==='tl'||c.kind==='out'||c.kind==='title')for(const k in pins)pins[k].classList.add('on');}
+showChap(0);
+
+/* ---------- canvases ---------- */
+const bg=$('#bg'),fg=$('#fg'),bx=bg.getContext('2d'),fx=fg.getContext('2d');let DPR=1;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);for(const c of[bg,fg]){c.width=c.clientWidth*DPR;c.height=c.clientHeight*DPR}}
+const ro=new ResizeObserver(fit);ro.observe(bg);ro.observe(fg);
+const crowd=Array.from({length:70},(_,i)=>({x:Math.random(),s:.7+Math.random()*.6,ph:Math.random()*6,arm:Math.random(),row:Math.random()<.5?0:1})).sort((a,b)=>a.row-b.row);
+let pulse=0,lpulse=0,parts=[];
+function burst(n){for(let k=0;k<n;k++)parts.push({x:Math.random(),y:1,vx:(Math.random()-.5)*.004,vy:-(.006+Math.random()*.012),c:['#f0bf4c','#d9823b','#7cc47f','#f3ead3',getComputedStyle(document.documentElement).getPropertyValue('--c')][k%5],l:1,r:2+Math.random()*3})}
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+let rot=0,last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+ if(ctx&&started){const t=ctx.currentTime;evq.sort((a,b)=>a.t-b.t);while(evq.length&&evq[0].t<=t){const e=evq.shift();
+   if(e.type==='chap'){showChap(e.c)}else if(e.c===shown){if(e.type==='kick'){pulse=Math.min(1.2,pulse+e.v);const c=CH[shown];if(c.pin&&e.v>.5)ring(...PT[c.pin],e.v>.85)}
+    else if(e.type==='log')lpulse=1;else if(e.type==='horn')pulse=1.4;
+    else if(e.type==='beat'){if(e.i===0&&chipEls.length){chipEls.forEach(s=>s.classList.remove('hit'));const s=chipEls[chipN%chipEls.length];if(chipN<chipEls.length)s.classList.add('on');s.classList.add('hit');chipN++}
+     if(e.i===0&&tlEls.length){const k=Math.floor((t-cStart)/(CH[shown].dur/5));tlEls.forEach((d,j)=>d.classList.toggle('on',j<=k))}}}}
+  const el2=T0[cur]+Math.max(0,Math.min(CH[cur].dur,t-cStart));$('#prog').style.width=(el2/TOTAL*100)+'%';$('#clock').textContent=fmt(el2)+' / '+fmt(TOTAL);
+  if(playing)rot+=dt*(CH[shown].bpm/60)*120}
+ else $('#clock').textContent='0:00 / '+fmt(TOTAL);
+ $('#rec').style.transform=`rotate(${rot}deg)`;
+ pulse*=Math.pow(.02,dt);lpulse*=Math.pow(.05,dt);hype=Math.max(0,hype-dt*.04);$('#hype').style.width=(hype*100)+'%';
+ const col=CH[shown].col,pro=CH[shown].kind==='pro',W=bg.width,H=bg.height;
+ bx.clearRect(0,0,W,H);bx.globalCompositeOperation='lighter';
+ const nb=pro?2:5,en=pro?.25:(.35+pulse*.5+hype*.3);
+ for(let k=0;k<nb;k++){const ox=W*(k+.5)/nb,a=Math.sin(now/1000*(.4+k*.13)+k*1.7)*.5;const len=H*1.1,wd=W*.06;
+  bx.save();bx.translate(ox,-10);bx.rotate(a);const g=bx.createLinearGradient(0,0,0,len);g.addColorStop(0,col+'55');g.addColorStop(1,col+'00');bx.globalAlpha=Math.min(1,en)*.55;bx.fillStyle=g;bx.beginPath();bx.moveTo(-4,0);bx.lineTo(4,0);bx.lineTo(wd,len);bx.lineTo(-wd,len);bx.fill();bx.restore()}
+ if(lpulse>.05){const rg=bx.createRadialGradient(W/2,H*1.05,0,W/2,H*1.05,W*.6);rg.addColorStop(0,col+'66');rg.addColorStop(1,col+'00');bx.globalAlpha=lpulse*.6;bx.fillStyle=rg;bx.fillRect(0,0,W,H)}
+ bx.globalCompositeOperation='source-over';bx.globalAlpha=1;
+ parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.00025;p.l-=dt*.45;bx.globalAlpha=Math.max(0,Math.min(1,p.l));bx.fillStyle=p.c;bx.fillRect(p.x*W,p.y*H,p.r*DPR,p.r*DPR*1.6)}bx.globalAlpha=1;
+ /* foreground: spectrum + crowd + particles */
+ const FW=fg.width,FH=fg.height;fx.clearRect(0,0,FW,FH);
+ if(an&&playing){an.getByteFrequencyData(fbuf);const n=48,bw=FW/n;fx.fillStyle=col;for(let k=0;k<n;k++){const v=fbuf[Math.floor(k*1.4)+1]/255;fx.globalAlpha=.18+v*.35;const h=v*FH*.85;fx.fillRect(k*bw+1,FH-h,bw-2,h)}fx.globalAlpha=1}
+ for(const p of crowd){const bob=(pro?Math.sin(now/900+p.ph)*.02:Math.abs(Math.sin(now/1000*(CH[shown].bpm/60)*Math.PI+p.ph*.3))*.06+pulse*.07)*FH;
+  const x=p.x*FW,base=FH+(p.row?FH*.12:0),hr=FH*.11*p.s,bodyW=hr*2.6;const y=base-FH*.42*p.s-bob;
+  fx.fillStyle=p.row?'#050a08':'#0a1510';fx.beginPath();fx.arc(x,y,hr,0,7);fx.fill();fx.beginPath();fx.roundRect(x-bodyW/2,y+hr*.9,bodyW,FH,hr);fx.fill();
+  const arms=pro?p.arm>.75:(p.arm<.25+hype*.6+pulse*.2);if(arms){fx.strokeStyle=fx.fillStyle;fx.lineWidth=hr*.55;fx.lineCap='round';fx.beginPath();fx.moveTo(x-bodyW*.38,y+hr*1.3);fx.lineTo(x-bodyW*.55,y-hr*2.2-bob*.5);fx.moveTo(x+bodyW*.38,y+hr*1.3);fx.lineTo(x+bodyW*.6,y-hr*2-bob*.4);fx.stroke();
+   if(pro){fx.fillStyle='#ffe9b0';fx.globalAlpha=.6+Math.sin(now/300+p.ph)*.3;fx.beginPath();fx.arc(x+bodyW*.6,y-hr*2.3-bob*.4,hr*.28,0,7);fx.fill();fx.globalAlpha=1}}
+  fx.strokeStyle=col;fx.globalAlpha=.35+pulse*.3;fx.lineWidth=1.5*DPR;fx.beginPath();fx.arc(x,y,hr,Math.PI*1.1,Math.PI*1.7);fx.stroke();fx.globalAlpha=1}
+ if(hype>.95&&parts.length<20)burst(40);
+ 
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
