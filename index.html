@@ -143,7 +143,7 @@ button{font:inherit;color:inherit}
 .trk button.on{background:var(--c);color:#10231b;border-color:transparent}
 .trk button.on b{color:#10231bb0}
 .btn{min-height:44px;min-width:44px;padding:0 16px;border-radius:999px;border:0;background:var(--ink);color:#10231b;font-weight:900;cursor:pointer}
-.btn.ghost{background:#ffffff14;color:var(--ink);border:1px solid #ffffff22}
+.btn.ico{padding:0;width:44px;display:grid;place-items:center}.btn.ico.off{color:var(--red)}.btn.ghost{background:#ffffff14;color:var(--ink);border:1px solid #ffffff22}
 .pads{display:grid;grid-template-columns:repeat(5,minmax(56px,1fr));gap:6px}
 .pad{min-height:52px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff10;cursor:pointer;font-size:12px;font-weight:700;line-height:1.2;transition:transform .08s,background .2s}
 .pad kbd{display:block;font:11px/1 inherit;color:var(--mute)}
@@ -170,7 +170,7 @@ html.fit .stage{align-items:center;padding-left:84px;padding-right:84px}
       <button class="btn" id="play" aria-label="播放">▶ 開始 DJ Set</button>
       <button class="btn ghost" id="prev" aria-label="上一首">⏮</button>
       <button class="btn ghost" id="next" aria-label="下一首">⏭</button>
-      <button class="btn ghost" id="mute" aria-pressed="false">聲音 開</button>
+      <button class="btn ghost ico" id="mute" aria-pressed="false" aria-label="靜音" title="靜音"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
       <div class="bpm"><b id="bpm">—</b><span>BPM</span></div>
     </div>
     <div class="trk" id="trk" role="tablist" aria-label="曲目"></div>
@@ -257,10 +257,10 @@ $('#pads').innerHTML=PADS.map(p=>`<button class="pad" data-k="${p[0]}">${p[2]}<k
 $('#pads').addEventListener('pointerdown',e=>{const b=e.target.closest('.pad');b&&pad(b.dataset.k)});
 
 /* ---------- audio engine ---------- */
-let ctx,bus,flt,master,verb,an,noise,fbuf;const AC=window.AudioContext||window.webkitAudioContext;
-function initAudio(){ctx=new AC();bus=ctx.createGain();flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=18000;flt.Q.value=1.2;
- const comp=ctx.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;master=ctx.createGain();master.gain.value=.85;an=ctx.createAnalyser();an.fftSize=256;fbuf=new Uint8Array(an.frequencyBinCount);
- bus.connect(flt);flt.connect(comp);comp.connect(master);master.connect(an);an.connect(ctx.destination);
+let ctx,bus,flt,master,verb,an,noise,fbuf;const AC=window.AudioContext||window.webkitAudioContext;const VOL=.92;
+function initAudio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}ctx=new AC();bus=ctx.createGain();flt=ctx.createBiquadFilter();flt.type='lowpass';flt.frequency.value=18000;flt.Q.value=1.2;
+ const comp=ctx.createDynamicsCompressor();comp.threshold.value=-28;comp.knee.value=8;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.18;const mk=ctx.createGain();mk.gain.value=3.4;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-3.5;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.001;lim.release.value=.08;master=ctx.createGain();master.gain.value=VOL;an=ctx.createAnalyser();an.fftSize=256;fbuf=new Uint8Array(an.frequencyBinCount);
+ bus.connect(flt);flt.connect(comp);comp.connect(mk);mk.connect(lim);lim.connect(master);master.connect(an);an.connect(ctx.destination);
  noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  verb=ctx.createConvolver();const L=ctx.sampleRate*1.8,ir=ctx.createBuffer(2,L,ctx.sampleRate);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<L;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/L,3)}verb.buffer=ir;const vg=ctx.createGain();vg.gain.value=.35;verb.connect(vg);vg.connect(bus)}
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -331,7 +331,7 @@ $('#prev').addEventListener('click',()=>jump(Math.max(0,(started?cur:1)-1)));
 $('#next').addEventListener('click',()=>jump(Math.min(CH.length-1,started?cur+1:1)));
 $('#navL').addEventListener('click',()=>$('#prev').click());
 $('#navR').addEventListener('click',()=>$('#next').click());
-$('#mute').addEventListener('click',e=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.85,ctx.currentTime,.05);e.target.textContent=muted?'聲音 關':'聲音 開';e.target.setAttribute('aria-pressed',muted)});
+const SPK_ON='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',SPK_OFF='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';$('#mute').addEventListener('click',()=>{const m=$('#mute');muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:VOL,ctx.currentTime,.05);m.innerHTML=muted?SPK_OFF:SPK_ON;m.setAttribute('aria-pressed',muted);m.setAttribute('aria-label',muted?'開啟聲音':'靜音');m.title=muted?'開啟聲音':'靜音';m.classList.toggle('off',muted)});
 $('#flt').addEventListener('input',e=>{if(flt)flt.frequency.setTargetAtTime(120*Math.pow(150,e.target.value/100),ctx.currentTime,.03)});
 let hype=0;
 function pad(k){if(!started)start(0);const t=ctx.currentTime+.005;({a:()=>I.kick(t,1),s:()=>I.clap(t,.6),d:()=>I.bell(t,988,.2),f:()=>I.log(t,mf(33),.85,.5),g:()=>I.horn(t)})[k]();
