@@ -36,6 +36,18 @@ button{font:inherit;color:inherit}
 </style>
 <div class="app" id="app">
 <canvas id="bg"></canvas>
+<style>
+.nav{position:absolute;z-index:5;top:44%;transform:translateY(-50%);width:56px;height:56px;border-radius:50%;border:1px solid #ffffff33;background:#0d1b16b3;color:var(--ink);font-size:34px;line-height:1;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(4px);transition:background .2s,transform .15s,opacity .2s;opacity:.8}
+.nav:hover{background:var(--c);color:#10231b;opacity:1}
+.nav:active{transform:translateY(-50%) scale(.92)}
+.nav[disabled]{opacity:.2;pointer-events:none}
+.nav.l{left:12px}.nav.r{right:12px}
+.nav span{margin-top:-4px}
+@media(max-width:600px){html:not(.fit) .nav{top:180px;width:44px;height:44px;font-size:28px}html:not(.fit) .nav.l{left:6px}html:not(.fit) .nav.r{right:6px}}
+</style>
+<button class="nav l" id="navL" aria-label="上一段"><span>‹</span></button>
+<button class="nav r" id="navR" aria-label="下一段"><span>›</span></button>
+
 <header class="top">
   <div class="brand"><b class="dsp">SOUNDS SOUTH · VOL. 01</b><span>From Land to Land｜南南之隅 Sousou Corner</span></div>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
@@ -146,7 +158,7 @@ button{font:inherit;color:inherit}
 
 html.fit,html.fit body{height:100%;overflow:hidden;background:#0d1b16}
 html.fit .app{position:absolute;left:0;top:0;width:1280px;height:800px;min-height:0;transform-origin:0 0;grid-template-rows:auto minmax(0,1fr) auto auto}
-html.fit .stage{align-items:center}
+html.fit .stage{align-items:center;padding-left:84px;padding-right:84px}
 .trk{scrollbar-width:none}.trk::-webkit-scrollbar{display:none}
 @media(max-width:900px){html:not(.fit) .stage{grid-template-columns:1fr}html:not(.fit) .card{min-height:0}html:not(.fit) .deck{grid-template-columns:auto minmax(0,1fr)}html:not(.fit) .right{grid-column:1/-1}html:not(.fit) .legend{position:static;max-width:none;margin-top:6px;background:none;padding:0}html:not(.fit) .map{aspect-ratio:auto}html:not(.fit) .map svg{position:relative;height:auto}}
 @media(max-width:600px){html:not(.fit) .crowd{margin-top:0;height:72px}html:not(.fit) .tt{width:64px;height:64px}html:not(.fit) .arm{height:46px}html:not(.fit) .pads{grid-template-columns:repeat(5,minmax(0,1fr))}html:not(.fit) .brand span{display:none}}
@@ -317,6 +329,8 @@ function pause(){playing=false;clearInterval(timer);ctx&&ctx.suspend();$('#app')
 $('#play').addEventListener('click',()=>{if(!started)start(0);else if(playing)pause();else{if(cur===CH.length-1&&ctx.currentTime-cStart>=CH[cur].dur-.2)jump(0);else resume()}});
 $('#prev').addEventListener('click',()=>jump(Math.max(0,(started?cur:1)-1)));
 $('#next').addEventListener('click',()=>jump(Math.min(CH.length-1,started?cur+1:1)));
+$('#navL').addEventListener('click',()=>$('#prev').click());
+$('#navR').addEventListener('click',()=>$('#next').click());
 $('#mute').addEventListener('click',e=>{muted=!muted;if(master)master.gain.setTargetAtTime(muted?0:.85,ctx.currentTime,.05);e.target.textContent=muted?'聲音 關':'聲音 開';e.target.setAttribute('aria-pressed',muted)});
 $('#flt').addEventListener('input',e=>{if(flt)flt.frequency.setTargetAtTime(120*Math.pow(150,e.target.value/100),ctx.currentTime,.03)});
 let hype=0;
@@ -325,7 +339,7 @@ function pad(k){if(!started)start(0);const t=ctx.currentTime+.005;({a:()=>I.kick
 addEventListener('keydown',e=>{if(e.target.matches('input'))return;const k=e.key.toLowerCase();if('asdfg'.includes(k)&&k.length===1&&!e.repeat)pad(k);else if(e.key===' '){e.preventDefault();$('#play').click()}else if(e.key==='ArrowRight')$('#next').click();else if(e.key==='ArrowLeft')$('#prev').click()});
 
 /* ---------- visual state on chapter change ---------- */
-function showChap(i){shown=i;const c=CH[i];document.documentElement.style.setProperty('--c',c.col);renderCard(i);$('#bpm').textContent=c.bpm;
+function showChap(i){shown=i;$('#navL').disabled=i===0;$('#navR').disabled=i===CH.length-1;const c=CH[i];document.documentElement.style.setProperty('--c',c.col);renderCard(i);$('#bpm').textContent=c.bpm;
  [...$('#trk').children].forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});{const tk=$('#trk'),tb=tk.children[i];tk.scrollTo({left:tb.offsetLeft-tk.offsetLeft-(tk.clientWidth-tb.offsetWidth)/2,behavior:'smooth'})}
  $('#routes').innerHTML='';for(const k in pins)pins[k].classList.toggle('on',+k===i);$('#map').classList.toggle('dim',!!c.pin);
  const afr=$('#afr');if(afr){afr.style.opacity=c.kind==='pro'?.55:1}
