@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sounds South DJ Set</title>
+<title>聽起來有點南｜Sounds South</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -49,7 +49,7 @@ button{font:inherit;color:inherit}
 <button class="nav r" id="navR" aria-label="下一段"><span>›</span></button>
 
 <header class="top">
-  <div class="brand"><b class="dsp">SOUNDS SOUTH · VOL. 01</b><span>From Land to Land｜南南之隅 Sousou Corner</span></div>
+  <div class="brand"><b class="dsp">SOUNDS SOUTH · VOL. 01</b><span>聽起來有點南｜南南之隅 Sousou Corner</span></div>
   <div class="prog" aria-hidden="true"><i id="prog"></i></div>
   <div class="clock" id="clock">0:00 / 0:00</div>
 </header>
@@ -116,7 +116,7 @@ button{font:inherit;color:inherit}
 .tl div.on{opacity:1;transform:none}
 .tl b{display:block;color:var(--gold);font-size:14px}.tl em{font-style:normal;font-weight:700}.tl small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
 .src{font-size:13px;color:var(--mute);line-height:1.5}
-.big{font-size:clamp(46px,6vw,86px);line-height:.95;margin:0}
+.big{font-size:clamp(46px,6vw,86px);line-height:1.02;margin:0}.big.tc{font-family:"Noto Sans TC","PingFang TC",sans-serif;font-weight:900;letter-spacing:.02em}
 </style>
   <section class="card" aria-live="polite"><div id="card" class="in"></div></section>
 </main>
@@ -241,9 +241,9 @@ function ring(x,y,big){const r=el('circle',{cx:x,cy:y,r:12,class:'ring'},$('#rin
 const card=$('#card');let chipEls=[],chipN=0,tlEls=[];
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 function renderCard(i){const c=CH[i];let h='';
- if(c.kind==='title')h=`<div class="k">SOUNDS SOUTH / VOL. 01</div><h1 class="big dsp">FROM LAND<br>TO LAND</h1><div class="meta">非洲與離散社群的流動聲音地圖</div><p>從被迫離開土地的歷史，到跨越海洋的當代舞池——聲音在不同地方被保存、重塑與再創造。今晚，八段聲音旅程，一個 DJ set。</p><div class="note">點下方曲目或地圖上的編號可以跳段；鍵盤 A S D F G 打擊，空白鍵暫停。</div>`;
+ if(c.kind==='title')h=`<div class="k">SOUNDS SOUTH / VOL. 01</div><h1 class="big tc">聽起來<br>有點南</h1><div class="meta">非洲與離散社群的流動聲音地圖</div><p>從被迫離開土地的歷史，到跨越海洋的當代舞池——聲音在不同地方被保存、重塑與再創造。今晚，八段聲音旅程，一個 DJ set。</p><div class="note">點下方曲目或地圖上的編號可以跳段；鍵盤 A S D F G 打擊，空白鍵暫停。</div>`;
  else if(c.kind==='tl')h=`<div class="k">KEY TIMELINE · 歷史時間軸</div><div class="tl">${TL.map(t=>`<div><b>${esc(t[0])}</b><em>${esc(t[1])}</em><small>${esc(t[2])}</small></div>`).join('')}</div>`;
- else if(c.kind==='out')h=`<div class="k">THANK YOU · 謝幕</div><h1 class="big dsp">FROM LAND<br>TO LAND</h1><div class="meta">南南之隅 / SOUSOU CORNER</div><p class="src">資料來源：Natural Earth 1:110m；SlaveVoyages Estimates / Introductory Maps 7–9；UNESCO ICH 00101 / 01398 / 02445；UNESCO Caribbean Cultural Resources (2023)；Duke UP, Tony Allen (2013)；Indiana University, Music Spaces in West Africa (2025)；Mixmag (2020)；Resident Advisor (2025)。<br>地圖以現代國界作定位參考，不代表歷史疆界；音樂標記為主要發展中心，非唯一發源地。節奏為瀏覽器即時合成的示意律動，非原曲。</p><button class="btn" id="again">↻ 再放一次</button>`;
+ else if(c.kind==='out')h=`<div class="k">THANK YOU · 謝幕</div><h1 class="big tc">聽起來<br>有點南</h1><div class="meta">南南之隅 / SOUSOU CORNER</div><p class="src">資料來源：Natural Earth 1:110m；SlaveVoyages Estimates / Introductory Maps 7–9；UNESCO ICH 00101 / 01398 / 02445；UNESCO Caribbean Cultural Resources (2023)；Duke UP, Tony Allen (2013)；Indiana University, Music Spaces in West Africa (2025)；Mixmag (2020)；Resident Advisor (2025)。<br>地圖以現代國界作定位參考，不代表歷史疆界；音樂標記為主要發展中心，非唯一發源地。節奏為瀏覽器即時合成的示意律動，非原曲。</p><button class="btn" id="again">↻ 再放一次</button>`;
  else h=`<div class="k"><span class="num dsp">${c.n||''}</span><span>${esc(c.k||'SOUND JOURNEY')}</span></div><h1 class="dsp">${esc(c.h)}</h1><div class="meta">${esc(c.meta)}</div>${c.p?`<p>${esc(c.p)}</p>`:''}${c.chips?`<div class="chips">${c.chips.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}${c.note?`<div class="note">${esc(c.note)}</div>`:''}`;
  card.classList.remove('in');void card.offsetWidth;card.innerHTML=h;card.classList.add('in');
  chipEls=[...card.querySelectorAll('.chips span')];chipN=0;tlEls=[...card.querySelectorAll('.tl div')];
