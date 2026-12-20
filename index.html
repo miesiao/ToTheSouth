@@ -160,7 +160,7 @@ html.fit,html.fit body{height:100%;overflow:hidden;background:#0d1b16}
 html.fit .app{position:absolute;left:0;top:0;width:1280px;height:800px;min-height:0;transform-origin:0 0;grid-template-rows:auto minmax(0,1fr) auto auto}
 html.fit .stage{align-items:center;padding-left:84px;padding-right:84px}
 .trk{scrollbar-width:none}.trk::-webkit-scrollbar{display:none}
-@media(max-width:900px){html:not(.fit) .stage{grid-template-columns:1fr}html:not(.fit) .card{min-height:0}html:not(.fit) .deck{grid-template-columns:auto minmax(0,1fr)}html:not(.fit) .right{grid-column:1/-1}html:not(.fit) .legend{position:static;max-width:none;margin-top:6px;background:none;padding:0}html:not(.fit) .map{aspect-ratio:auto}html:not(.fit) .map svg{position:relative;height:auto}}
+@media(max-width:900px){html:not(.fit) .stage{grid-template-columns:1fr}html:not(.fit) .card{min-height:0}html:not(.fit) .deck{grid-template-columns:auto minmax(0,1fr)}html:not(.fit) .right{grid-column:1/-1}html:not(.fit) .legend{position:relative;z-index:2;max-width:none;margin-top:6px;background:none;padding:0}html:not(.fit) .map{aspect-ratio:auto}html:not(.fit) .map svg{position:relative;height:auto;overflow:hidden}}
 @media(max-width:600px){html:not(.fit) .crowd{margin-top:0;height:72px}html:not(.fit) .tt{width:64px;height:64px}html:not(.fit) .arm{height:46px}html:not(.fit) .pads{grid-template-columns:repeat(5,minmax(0,1fr))}html:not(.fit) .brand span{display:none}}
 </style>
 <footer class="deck">
@@ -177,7 +177,7 @@ html.fit .stage{align-items:center;padding-left:84px;padding-right:84px}
   </div>
   <div class="right row">
     <div class="pads" id="pads"></div>
-    <div class="knob"><label for="flt">濾波 Filter</label><input id="flt" type="range" min="0" max="100" value="100"><span>現場熱度</span><div class="hype"><i id="hype"></i></div></div>
+    <div class="knob"><label for="flt">濾波 Filter</label><input id="flt" type="range" min="0" max="100" value="100"></div>
   </div>
 </footer>
 </div>
@@ -366,7 +366,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(playing)rot+=dt*(CH[shown].bpm/60)*120}
  else $('#clock').textContent='0:00 / '+fmt(TOTAL);
  $('#rec').style.transform=`rotate(${rot}deg)`;
- pulse*=Math.pow(.02,dt);lpulse*=Math.pow(.05,dt);hype=Math.max(0,hype-dt*.04);$('#hype').style.width=(hype*100)+'%';
+ pulse*=Math.pow(.02,dt);lpulse*=Math.pow(.05,dt);hype=Math.max(0,hype-dt*.04);
  const col=CH[shown].col,pro=CH[shown].kind==='pro',W=bg.width,H=bg.height;
  bx.clearRect(0,0,W,H);bx.globalCompositeOperation='lighter';
  const nb=pro?2:5,en=pro?.25:(.35+pulse*.5+hype*.3);
